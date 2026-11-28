@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Đơn Hàng - GenZ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container my-5" style="min-height: 65vh;">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/home}" class="text-decoration-none text-muted">Trang chủ</a></li>
+                <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page">Lịch sử đơn hàng</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 d-flex align-items-center">
+                    <i class="fa-solid fa-clock-rotate-left text-warning me-2"></i> LỊCH SỬ ĐƠN HÀNG CỦA BẠN
+                </h3>
+                <p class="text-muted small mb-0">Theo dõi tiến độ giao hàng và các đơn bạn đã đặt tại GenZ</p>
+            </div>
+            <a th:href="@{/product/list}" class="btn btn-outline-dark btn-pill px-4">
+                <i class="fa-solid fa-bag-shopping me-1"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <!-- Thông báo hủy / xác nhận đơn hàng -->
+        <div th:if="${orderMessage}"
+             class="alert alert-dismissible fade show border-0 rounded-3 shadow-sm mb-4"
+             th:classappend="'alert-' + ${orderMessageType != null ? orderMessageType : 'info'}"
+             role="alert">
+            <i class="fa-solid me-2"
+               th:classappend="${orderMessageType == 'success' ? 'fa-circle-check' : (orderMessageType == 'danger' ? 'fa-triangle-exclamation' : 'fa-circle-info')}"></i>
+            <span th:text="${orderMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(orders)}" class="card p-5 border-0 shadow-sm rounded-4 text-center bg-white my-4">
+            <i class="fa-solid fa-box-open fs-1 text-muted mb-3"></i>
+            <h5 class="fw-bold">Bạn chưa có đơn hàng nào!</h5>
+            <p class="text-muted small mb-4">Hãy dạo quanh và chọn ngay cho mình những món đồ phong cách nhất nhé.</p>
+            <div>
+                <a th:href="@{/product/list}" class="btn btn-dark btn-pill px-4 py-2">Khám Phá Sản Phẩm Ngay</a>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div class="row g-4" th:unless="${#lists.isEmpty(orders)}">
+            <div class="col-12" th:each="o : ${orders}">
+                <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 border-bottom mb-3 gap-2">
+                        <div>
+                            <span class="text-muted small">Mã đơn hàng:</span>
+                            <span class="fw-bold text-primary fs-6 ms-1" th:text="'#' + ${o.orderId}">#1001</span>
+                            <span class="text-muted small ms-3">Ngày đặt:</span>
+                            <span class="fw-semibold small ms-1" th:text="${o.formattedDate}">19/10/2026</span>
+                        </div>
+                        <div>
+                            <span class="badge rounded-pill px-3 py-2" th:classappend="${o.statusBadgeClass}" th:text="${o.statusText}">Đang giao</span>
+                        </div>
+                    </div>
+
+                    <!-- Hiển thị lý do hủy đơn nếu đơn bị hủy -->
+                    <div th:if="${o.status == 6}" class="mb-3 p-3 bg-danger-subtle text-danger rounded-3 small border border-danger-subtle">
+                        <i class="fa-solid fa-ban me-1"></i>
+                        <strong>Đơn hàng đã bị hủy.</strong>
+                        <span th:if="${o.cancelReason != null and !o.cancelReason.isBlank()}">
+                            — <strong>Lý do:</strong> <span th:text="${o.cancelReason}"></span>
+                        </span>
+                    </div>
+
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <p class="mb-1 text-muted small"><strong>Người nhận:</strong> <span class="text-dark" th:text="${o.shippingName}"></span> (<span th:text="${o.shippingPhone}"></span>)</p>
+                            <p class="mb-1 text-muted small"><strong>Địa chỉ:</strong> <span class="text-dark" th:text="${o.shippingAddress}"></span></p>
+                            <p class="mb-0 text-muted small"><strong>Thanh toán:</strong> <span class="badge bg-light text-dark border" th:text="${o.paymentMethodText}"></span> - <span th:text="${o.paymentStatusText}"></span></p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="text-muted small mb-1">Tổng thanh toán:</div>
+                            <div class="fs-4 fw-bold text-danger mb-3" th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'">410.000 đ</div>
+                            <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                                <a th:href="@{/order/success/{id}(id=${o.orderId})}" class="btn btn-outline-dark btn-sm btn-pill px-3">
+                                    <i class="fa-solid fa-receipt me-1"></i> Xem hóa đơn
+                                </a>
+                                <!-- Nút Hủy đơn: chỉ hiện khi trạng thái == 1 (Chờ xác nhận đơn) -->
+                                <button th:if="${o.cancellableByUser}" 
+                                        type="button" 
+                                        class="btn btn-outline-danger btn-sm btn-pill px-3"
+                                        data-bs-toggle="modal" 
+                                        th:data-bs-target="'#userCancelModal_' + ${o.orderId}">
+                                    <i class="fa-solid fa-xmark me-1"></i> Hủy đơn
+                                </button>
+
+                                <!-- Modal Nhập Lý Do Hủy Đơn (User) -->
+                                <div class="modal fade" th:id="'userCancelModal_' + ${o.orderId}" tabindex="-1" aria-hidden="true" th:if="${o.cancellableByUser}">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                                            <form th:action="@{/order/cancel/{id}(id=${o.orderId})}" method="post">
+                                                <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center">
+                                                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center">
+                                                        <i class="fa-solid fa-triangle-exclamation text-warning fs-4 me-2"></i>
+                                                        <span>Hủy Đơn Hàng #<span th:text="${o.orderId}"></span></span>
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body px-4 pt-3 pb-2 text-start">
+                                                    <p class="text-secondary small mb-3">
+                                                        Bạn đang thực hiện hủy đơn hàng #<span class="text-dark fw-bold" th:text="${o.orderId}"></span>. Vui lòng cho GenZ biết lý do bạn muốn hủy đơn nhé:
+                                                    </p>
+                                                    <div class="mb-2">
+                                                        <label class="form-label fw-bold text-uppercase small text-dark mb-1">
+                                                            LÝ DO HỦY ĐƠN HÀNG <span class="text-danger">*</span>
+                                                        </label>
+                                                        <textarea name="reason" 
+                                                                  class="form-control rounded-3 p-3" 
+                                                                  rows="3" 
+                                                                  placeholder="Nhập lý do hủy (Ví dụ: Đổi ý không mua nữa, Muốn đổi địa chỉ nhận hàng, Đặt nhầm sản phẩm...)" 
+                                                                  required></textarea>
+                                                    </div>
+                                                    <div class="text-muted small mt-2">
+                                                        <i class="fa-solid fa-circle-info me-1 text-secondary"></i>
+                                                        Lý do này sẽ hiển thị trực tiếp cho cửa hàng xem xét.
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-0 px-4 pb-4 pt-3 gap-2">
+                                                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Đóng</button>
+                                                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold shadow-sm">
+                                                        <i class="fa-solid fa-xmark me-1"></i> Xác Nhận Hủy
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Nút Xác nhận hoàn thành: chỉ hiện khi trạng thái == 4 (Đã giao hàng) -->
+                                <form th:if="${o.confirmableByUser}"
+                                      th:action="@{/order/confirm/{id}(id=${o.orderId})}"
+                                      method="post"
+                                      onsubmit="return confirm('Bạn xác nhận đã nhận được hàng và hoàn thành đơn hàng?')">
+                                    <button type="submit" class="btn btn-success btn-sm btn-pill px-3">
+                                        <i class="fa-solid fa-circle-check me-1"></i> Xác nhận hoàn thành
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

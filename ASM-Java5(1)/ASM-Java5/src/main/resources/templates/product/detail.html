@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' - GenZ'">Chi Tiết Sản Phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container my-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/home}" class="text-decoration-none text-muted">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/product/list}" class="text-decoration-none text-muted">Sản phẩm</a></li>
+                <li class="breadcrumb-item active fw-semibold text-dark" aria-current="page" th:text="${product.name}"></li>
+            </ol>
+        </nav>
+
+        <!-- Product Overview Row -->
+        <div class="row g-5 mb-5">
+            <!-- Left: Product Image -->
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <span class="product-badge badge-new fs-6 px-3 py-2" th:text="${product.badge}">MỚI</span>
+                    <img th:src="${product.image}" th:alt="${product.name}" class="detail-main-img shadow-sm">
+                </div>
+                <div class="d-flex gap-3 mt-3">
+                    <img th:src="${product.image}" width="85" height="85" 
+                         class="rounded-3 border border-2 border-warning p-1 object-fit-cover shadow-sm cursor-pointer" 
+                         onclick="document.querySelector('.detail-main-img').src=this.src;" title="Ảnh chính">
+                    
+                </div>
+            </div>
+
+            <!-- Right: Product Purchase Options -->
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-2 text-dark" th:text="${product.name}"></h2>
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold"
+                          th:if="${product.quantity != null and product.quantity > 0}">
+                        <i class="fa-solid fa-circle-check me-1"></i>Còn hàng
+                    </span>
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-semibold"
+                          th:if="${product.quantity == null or product.quantity < 1}">
+                        <i class="fa-solid fa-circle-xmark me-1"></i>Hàng đã hết
+                    </span>
+                </div>
+
+                <!-- Price Area -->
+                <div class="p-3 bg-light rounded-3 mb-4 d-flex align-items-baseline gap-3">
+                    <span class="display-6 fw-bold text-danger" th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                </div>
+
+                <!-- Description Snippet -->
+                <p class="text-secondary leading-relaxed mb-4" th:text="${product.desc}"></p>
+
+                <!-- Add to Cart / Buy Form -->
+                <form th:action="@{/cart/add}" method="post">
+                    <input type="hidden" name="id" th:value="${product.id}">
+
+                    <!-- Size Selector -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="fw-bold small text-uppercase text-secondary m-0">
+                                Chọn Kích Cỡ: <span class="text-dark fw-bold" id="selectedSizeLabel">Mặc định</span>
+                            </label>
+                            <a href="javascript:void(0)" class="text-decoration-none small text-warning fw-semibold" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">
+                                <i class="fa-solid fa-ruler me-1"></i> Hướng dẫn chọn size
+                            </a>
+                        </div>
+
+                        <!-- 1. Danh sách Size ĐỘNG tải trực tiếp từ Database (product_sizes) -->
+                        <div class="d-flex flex-wrap gap-2" th:if="${productSizes != null and not #lists.isEmpty(productSizes)}">
+                            <th:block th:each="s, iter : ${productSizes}">
+                                <input type="radio" class="btn-check size-radio" name="size" 
+                                       th:id="'size_' + ${s.sizeId}" 
+                                       th:value="${s.sizeName}" 
+                                       th:data-stock="${s.quantity}"
+                                       th:disabled="${s.quantity == null or s.quantity <= 0}">
+                                <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3 text-center" 
+                                       th:for="'size_' + ${s.sizeId}"
+                                       th:classappend="${s.quantity == null or s.quantity <= 0 ? 'size-btn-disabled' : ''}"
+                                       style="min-width: 48px;">
+                                    <span th:text="${s.sizeName}"></span>
+                                    <small th:if="${s.quantity == null or s.quantity <= 0}" class="small d-block text-danger fw-normal" style="font-size: 0.65rem;">Hết</small>
+                                </label>
+                            </th:block>
+                        </div>
+
+                        <!-- 2. Nhánh dự phòng (nếu sản phẩm chưa được cấu hình size trong DB) -->
+                        <div th:unless="${productSizes != null and not #lists.isEmpty(productSizes)}">
+                            <div class="d-flex flex-wrap gap-2">
+                                <input type="radio" class="btn-check size-radio" name="size" id="sizeS" value="S" autocomplete="off" th:data-stock="${product.quantity != null ? product.quantity : 0}">
+                                <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3" for="sizeS">S</label>
+
+                                <input type="radio" class="btn-check size-radio" name="size" id="sizeM" value="M" autocomplete="off" th:data-stock="${product.quantity != null ? product.quantity : 0}">
+                                <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3" for="sizeM">M</label>
+
+                                <input type="radio" class="btn-check size-radio" name="size" id="sizeL" value="L" autocomplete="off" checked th:data-stock="${product.quantity != null ? product.quantity : 0}">
+                                <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3" for="sizeL">L</label>
+
+                                <input type="radio" class="btn-check size-radio" name="size" id="sizeXL" value="XL" autocomplete="off" th:data-stock="${product.quantity != null ? product.quantity : 0}">
+                                <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3" for="sizeXL">XL</label>
+
+                                <input type="radio" class="btn-check size-radio" name="size" id="size2XL" value="2XL" autocomplete="off" th:data-stock="${product.quantity != null ? product.quantity : 0}">
+                                <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3" for="size2XL">2XL</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quantity Counter -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="fw-bold small text-uppercase m-0">Số Lượng</label>
+                            <span class="small text-muted">Kho: <strong id="stockDisplay" th:text="${product.quantity}">0</strong></span>
+                        </div>
+                        <div class="qty-counter">
+                            <button type="button" th:disabled="${product.quantity == null or product.quantity < 1}" onclick="let input=this.nextElementSibling; if(Number(input.value) > 1) input.value = Number(input.value) - 1;">-</button>
+                            <input type="number" name="quantity" value="1" min="1" required
+                                   th:attr="max=${product.quantity != null ? product.quantity : 0}"
+                                   th:disabled="${product.quantity == null or product.quantity < 1}"
+                                   oninput="if (Number(this.value) > Number(this.max)) this.value = this.max;">
+                            <button type="button" th:disabled="${product.quantity == null or product.quantity < 1}" onclick="let input=this.previousElementSibling; if(Number(input.value) < Number(input.max)) input.value = Number(input.value) + 1;">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Buttons: Add to Cart and Buy Now -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <button type="submit" id="btnAddToCart" name="buyNow" value="false" class="btn btn-outline-dark btn-pill w-100 py-3 fw-bold" th:disabled="${product.quantity == null or product.quantity < 1}">
+                                <i class="fa-solid fa-cart-plus me-2"></i> THÊM VÀO GIỎ
+                            </button>
+                        </div>
+                        <div class="col-sm-6">
+                            <button type="submit" id="btnBuyNow" name="buyNow" value="true" class="btn btn-accent btn-pill w-100 py-3 fw-bold" th:disabled="${product.quantity == null or product.quantity < 1}">
+                                <i class="fa-solid fa-bolt me-2"></i> MUA NGAY
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Value Props Box -->
+                <div class="p-3 bg-white rounded-3 border">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <i class="fa-solid fa-truck-fast text-warning fs-5"></i>
+                        <span class="small fw-semibold">Miễn phí giao hàng toàn quốc cho đơn từ 500.000 VNĐ.</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-shield-halved text-success fs-5"></i>
+                        <span class="small fw-semibold">Bảo hành đường chỉ và đổi size miễn phí trong 30 ngày.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        <section class="mt-5 pt-4 border-top">
+            <h3 class="fw-bold mb-4">CÓ THỂ BẠN CŨNG THÍCH</h3>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6" th:each="rp : ${relatedProducts}">
+                    <div class="product-card">
+                        <div class="product-img-wrapper">
+                            <img th:src="${rp.image}" th:alt="${rp.name}">
+                            <div class="quick-action-overlay">
+                                <a th:href="@{/product/detail/{id}(id=${rp.id})}" class="btn btn-light btn-sm w-100 fw-bold py-2 shadow-sm rounded-pill">
+                                    <i class="fa-regular fa-eye me-1"></i> Xem chi tiết
+                                </a>
+                            </div>
+                        </div>
+                        <div class="product-body">
+                            <a th:href="@{/product/detail/{id}(id=${rp.id})}" class="product-title" th:text="${rp.name}"></a>
+                            <div class="mt-auto pt-2 d-flex align-items-baseline">
+                                <span class="product-price-current" th:text="${#numbers.formatDecimal(rp.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Hướng Dẫn Chọn Size Chuẩn -->
+    <div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideModalLabel" aria-hidden="true" th:attr="data-product-name=${product.name}">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark" id="sizeGuideModalLabel">
+                            <i class="fa-solid fa-ruler-combined text-warning me-2"></i>Bảng Hướng Dẫn Quy Đổi Kích Cỡ
+                        </h5>
+                        <p class="text-muted small mb-0 mt-1">Hệ thống áp dụng mã size chuẩn (S, M, L, XL, 2XL) chung cho toàn bộ các dòng sản phẩm.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Nav Tabs -->
+                    <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" id="sizeGuideTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active fw-bold py-2 rounded-3" id="clothing-tab" data-bs-toggle="pill" data-bs-target="#clothing-tab-pane" type="button" role="tab">
+                                <i class="fa-solid fa-shirt me-1"></i> Quần Áo
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold py-2 rounded-3" id="shoes-tab" data-bs-toggle="pill" data-bs-target="#shoes-tab-pane" type="button" role="tab">
+                                <i class="fa-solid fa-shoe-prints me-1"></i> Giày Dép
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold py-2 rounded-3" id="leather-tab" data-bs-toggle="pill" data-bs-target="#leather-tab-pane" type="button" role="tab">
+                                <i class="fa-solid fa-bag-shopping me-1"></i> Phụ Kiện Da / Thắt Lưng
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content" id="sizeGuideTabContent">
+                        <!-- Tab 1: Quần Áo -->
+                        <div class="tab-pane fade show active" id="clothing-tab-pane" role="tabpanel" tabindex="0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover text-center align-middle mb-3">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-bold" style="width: 15%;">Size Shop</th>
+                                            <th class="fw-bold" style="width: 25%;">Chiều Cao</th>
+                                            <th class="fw-bold" style="width: 25%;">Cân Nặng</th>
+                                            <th class="fw-bold" style="width: 35%;">Form Dáng / Gợi Ý</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">S</span></td>
+                                            <td>1m50 - 1m60</td>
+                                            <td>45 - 53 kg</td>
+                                            <td class="text-start ps-3 text-muted">Dáng người nhỏ nhắn, thanh mảnh</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">M</span></td>
+                                            <td>1m60 - 1m68</td>
+                                            <td>54 - 62 kg (khoảng 50 - 60kg)</td>
+                                            <td class="text-start ps-3 text-muted">Dáng người cân đối, chuẩn form</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">L</span></td>
+                                            <td>1m68 - 1m75</td>
+                                            <td>63 - 70 kg</td>
+                                            <td class="text-start ps-3 text-muted">Dáng người đầy đặn hoặc thích mặc thoải mái</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">XL</span></td>
+                                            <td>1m75 - 1m80</td>
+                                            <td>71 - 78 kg</td>
+                                            <td class="text-start ps-3 text-muted">Dáng người to khỏe, đô người hoặc form rộng</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">2XL</span></td>
+                                            <td>Trên 1m80</td>
+                                            <td>79 - 88 kg</td>
+                                            <td class="text-start ps-3 text-muted">Dáng người đậm, cao lớn (Big size)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center">
+                                <i class="fa-solid fa-circle-info fs-5 me-2"></i>
+                                <span><strong>Mẹo chọn size:</strong> Nếu bạn nằm ở ranh giới giữa 2 size hoặc có sở thích mặc rộng rãi (Oversize / Unisex), hãy ưu tiên chọn <strong>tăng thêm 1 size</strong>.</span>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Giày Dép -->
+                        <div class="tab-pane fade" id="shoes-tab-pane" role="tabpanel" tabindex="0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover text-center align-middle mb-3">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="fw-bold" style="width: 15%;">Size Shop</th>
+                                            <th class="fw-bold" style="width: 25%;">Quy Đổi Size Giày (EU)</th>
+                                            <th class="fw-bold" style="width: 30%;">Chiều Dài Bàn Chân</th>
+                                            <th class="fw-bold" style="width: 30%;">Lưu Ý Chọn</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">S</span></td>
+                                            <td>Size 38 - 39</td>
+                                            <td>24.0 - 24.5 cm</td>
+                                            <td class="text-start ps-3 text-muted">Phù hợp chân thon gọn</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">M</span></td>
+                                            <td>Size 40 - 41</td>
+                                            <td>25.0 - 25.5 cm</td>
+                                            <td class="text-start ps-3 text-muted">Kích cỡ giày nam phổ biến nhất</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">L</span></td>
+                                            <td>Size 42 - 43</td>
+                                            <td>26.0 - 26.5 cm</td>
+                                            <td class="text-start ps-3 text-muted">Bàn chân vừa hoặc bè nhẹ</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">XL</span></td>
+                                            <td>Size 44 - 45</td>
+                                            <td>27.0 - 27.5 cm</td>
+                                            <td class="text-start ps-3 text-muted">Bàn chân to, bè ngang</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">2XL</span></td>
+                                            <td>Size 46 trở lên</td>
+                                            <td>Trên 28.0 cm</td>
+                                            <td class="text-start ps-3 text-muted">Bàn chân ngoại cỡ</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center">
+                                <i class="fa-solid fa-shoe-prints fs-5 me-2"></i>
+                                <span><strong>Cách đo chân:</strong> Đặt gót chân chạm sát vào tường, đo khoảng cách từ gót đến đầu ngón chân dài nhất. Nếu bàn chân bè dày hoặc mu bàn chân cao, nên chọn tăng 1 size để mang êm chân.</span>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Phụ Kiện Da / Thắt Lưng -->
+                        <div class="tab-pane fade" id="leather-tab-pane" role="tabpanel" tabindex="0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover text-center align-middle mb-3">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width: 15%;">Size Shop</th>
+                                            <th style="width: 25%;">Chiều Dài Thắt Lưng</th>
+                                            <th style="width: 30%;">Vòng Eo / Quần Tương Ứng</th>
+                                            <th style="width: 30%;">Ví Da / Túi Xách</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">S</span></td>
+                                            <td>95 - 100 cm</td>
+                                            <td>Vòng eo 70 - 78 cm (Quần 28 - 29)</td>
+                                            <td class="text-start ps-3 text-muted">Ví gập mini, túi đeo chéo nhỏ gọn</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">M</span></td>
+                                            <td >105 - 110 cm</td>
+                                            <td>Vòng eo 79 - 85 cm (Quần 30 - 31)</td>
+                                            <td class="text-start ps-3 text-muted">Ví da tiêu chuẩn, túi xách công sở</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">L</span></td>
+                                            <td>115 - 120 cm</td>
+                                            <td>Vòng eo 86 - 92 cm (Quần 32 - 34)</td>
+                                            <td class="text-start ps-3 text-muted">Balo da, cặp táp vừa laptop 14-15"</td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="badge bg-dark px-3 py-2 fs-6">XL / 2XL</span></td>
+                                            <td>125 cm trở lên</td>
+                                            <td>Vòng eo trên 92 cm (Quần 34+)</td>
+                                            <td class="text-start ps-3 text-muted">Túi trống du lịch da, balo cỡ lớn</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="alert alert-info py-2 px-3 small mb-0 d-flex align-items-center">
+                                <i class="fa-solid fa-circle-check fs-5 me-2"></i>
+                                <span><strong>Lưu ý:</strong> Mọi sản phẩm thắt lưng da tại shop đều có tặng kèm phụ kiện đục lỗ chuyên dụng giúp quý khách tự điều chỉnh chiều dài thắt lưng vừa khít theo vòng bụng.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 pb-4 px-4 d-flex justify-content-between align-items-center">
+                    <span class="text-muted small"><i class="fa-solid fa-headset me-1 text-warning"></i> Cần tư vấn thêm? Hotline: <strong>1900 6868</strong></span>
+                    <button type="button" class="btn btn-dark px-4 py-2 rounded-pill fw-semibold" data-bs-dismiss="modal">Đã hiểu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sizeRadios = document.querySelectorAll('.size-radio');
+            const label = document.getElementById('selectedSizeLabel');
+            const stockDisplay = document.getElementById('stockDisplay');
+            const qtyInput = document.querySelector('input[name="quantity"]');
+            const btnAddToCart = document.getElementById('btnAddToCart');
+            const btnBuyNow = document.getElementById('btnBuyNow');
+
+            function applySize(radio) {
+                if (!radio) return;
+                if (label) label.textContent = radio.value;
+                const stockAttr = radio.getAttribute('data-stock');
+                if (stockAttr !== null) {
+                    const stock = parseInt(stockAttr);
+                    if (!isNaN(stock) && stockDisplay) {
+                        stockDisplay.textContent = stock;
+                        if (qtyInput) {
+                            qtyInput.max = stock;
+                            if (parseInt(qtyInput.value) > stock) {
+                                qtyInput.value = Math.max(1, stock);
+                            }
+                        }
+                        const isOutOfStock = stock <= 0;
+                        if (btnAddToCart) btnAddToCart.disabled = isOutOfStock;
+                        if (btnBuyNow) btnBuyNow.disabled = isOutOfStock;
+                        if (qtyInput) qtyInput.disabled = isOutOfStock;
+                    }
+                }
+            }
+
+            const checked = document.querySelector('.size-radio:not(:disabled):checked') || document.querySelector('.size-radio:not(:disabled)');
+            if (checked) {
+                checked.checked = true;
+                applySize(checked);
+            } else {
+                if (label) label.textContent = 'Hết hàng tất cả các size';
+                if (stockDisplay) stockDisplay.textContent = '0';
+                if (btnAddToCart) btnAddToCart.disabled = true;
+                if (btnBuyNow) btnBuyNow.disabled = true;
+                if (qtyInput) qtyInput.disabled = true;
+            }
+
+            sizeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        applySize(this);
+                    }
+                });
+            });
+
+            // Tự động chuyển tab kích thước phù hợp theo loại sản phẩm khi mở modal
+            const sizeGuideModal = document.getElementById('sizeGuideModal');
+            if (sizeGuideModal) {
+                sizeGuideModal.addEventListener('show.bs.modal', function() {
+                    const prodName = (sizeGuideModal.getAttribute('data-product-name') || '').toLowerCase();
+                    if (prodName.includes('giày') || prodName.includes('dép') || prodName.includes('sneaker') || prodName.includes('sandal')) {
+                        const tabBtn = document.getElementById('shoes-tab');
+                        if (tabBtn && window.bootstrap) new bootstrap.Tab(tabBtn).show();
+                    } else if (prodName.includes('thắt lưng') || prodName.includes('dây nịt') || prodName.includes('ví') || prodName.includes('túi') || prodName.includes('balo') || prodName.includes('da')) {
+                        const tabBtn = document.getElementById('leather-tab');
+                        if (tabBtn && window.bootstrap) new bootstrap.Tab(tabBtn).show();
+                    } else {
+                        const tabBtn = document.getElementById('clothing-tab');
+                        if (tabBtn && window.bootstrap) new bootstrap.Tab(tabBtn).show();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

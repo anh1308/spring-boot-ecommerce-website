@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+    <footer th:fragment="footer" class="mt-5 border-top bg-white">
+        <!-- Service Commitments (Perks) -->
+        <section class="py-5 bg-light border-bottom">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="perk-box h-100 d-flex flex-column align-items-center text-center">
+                            <div class="perk-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                            <h6 class="fw-bold mb-1">Giao Hàng Miễn Phí</h6>
+                            <p class="text-muted small mb-0">Áp dụng cho mọi đơn hàng từ 500.000 VNĐ trên toàn quốc.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="perk-box h-100 d-flex flex-column align-items-center text-center">
+                            <div class="perk-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                            <h6 class="fw-bold mb-1">Đổi Trả 30 Ngày</h6>
+                            <p class="text-muted small mb-0">Hỗ trợ đổi size và đổi mẫu tận nơi nhanh chóng, tiện lợi.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="perk-box h-100 d-flex flex-column align-items-center text-center">
+                            <div class="perk-icon"><i class="fa-solid fa-award"></i></div>
+                            <h6 class="fw-bold mb-1">100% Chính Hãng</h6>
+                            <p class="text-muted small mb-0">Cam kết chất lượng vải dệt cao cấp, kiểm định nghiêm ngặt.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="perk-box h-100 d-flex flex-column align-items-center text-center">
+                            <div class="perk-icon"><i class="fa-solid fa-headset"></i></div>
+                            <h6 class="fw-bold mb-1">Hỗ Trợ 24/7</h6>
+                            <p class="text-muted small mb-0">Đội ngũ stylist tư vấn nhiệt tình qua hotline 1900 6868.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Footer Links -->
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-bolt text-warning me-2"></i> GenZ CLOTHES
+                    </h5>
+                    <p class="text-muted small lh-lg mb-3">
+                        Thương hiệu thời trang GenZ trẻ trung, cá tính và dẫn đầu xu hướng. Chúng tôi kiến tạo phong cách tự tin, năng động cho giới trẻ hiện đại.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-dark btn-sm rounded-circle p-2"><i class="fa-brands fa-facebook-f px-1"></i></a>
+                        <a href="#" class="btn btn-outline-dark btn-sm rounded-circle p-2"><i class="fa-brands fa-instagram px-1"></i></a>
+                        <a href="#" class="btn btn-outline-dark btn-sm rounded-circle p-2"><i class="fa-brands fa-tiktok px-1"></i></a>
+                        <a href="#" class="btn btn-outline-dark btn-sm rounded-circle p-2"><i class="fa-brands fa-youtube px-1"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="fw-bold text-uppercase mb-3 small letter-spacing-1">Về Chúng Tôi</h6>
+                    <ul class="list-unstyled text-muted small lh-lg">
+                        <li><a th:href="@{/home}" class="text-decoration-none text-muted">Trang chủ</a></li>
+                        <li><a th:href="@{/product/list}" class="text-decoration-none text-muted">Bộ sưu tập</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Hệ thống showroom</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Tin tức & Lookbook</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-3 col-6">
+                    <h6 class="fw-bold text-uppercase mb-3 small letter-spacing-1">Hỗ Trợ</h6>
+                    <ul class="list-unstyled text-muted small lh-lg">
+                        <li><a href="#" class="text-decoration-none text-muted">Hướng dẫn chọn size</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Chính sách giao hàng</a></li>
+                        <li><a href="#" class="text-decoration-none text-muted">Chính sách bảo mật</a></li>
+                        <li><a th:href="@{/order/checkout}" class="text-decoration-none text-muted">Tra cứu đơn hàng</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="fw-bold text-uppercase mb-3 small letter-spacing-1">Nhận Ưu Đãi Đặc Biệt</h6>
+                    <p class="text-muted small">Đăng ký email để nhận ngay voucher giảm 10% cho đơn hàng đầu tiên của bạn.</p>
+                    <form class="d-flex gap-2">
+                        <input type="email" class="form-control rounded-pill" placeholder="Nhập địa chỉ email...">
+                        <button type="button" class="btn btn-dark rounded-pill px-4 text-nowrap fw-semibold">Đăng Ký</button>
+                    </form>
+                    <div class="mt-3 text-muted small">
+                        <i class="fa-solid fa-shield-check text-success me-1"></i> Cam kết bảo mật thông tin 100%.
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-top mt-5 pt-4 d-flex flex-column flex-md-row justify-content-between align-items-center text-muted small">
+                <div>&copy; 2026 GenZ Studio. All rights reserved. Thiết kế dự án Java 5 Spring Boot.</div>
+                <div class="d-flex gap-3 mt-2 mt-md-0">
+                    <span><i class="fa-brands fa-cc-visa fs-5"></i></span>
+                    <span><i class="fa-brands fa-cc-mastercard fs-5"></i></span>
+                    <span><i class="fa-solid fa-qrcode fs-5"></i></span>
+                    <span><i class="fa-solid fa-money-bill-wave fs-5"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bootstrap 5 Bundle JS (bao gồm Popper để menu dropdown hoạt động mượt mà) -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Quick Add Size Modal (Bảng chọn size nhanh khi bấm "Thêm vào giỏ") -->
+        <div class="modal fade" id="quickAddSizeModal" tabindex="-1" aria-labelledby="quickAddSizeModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+                <div class="modal-content rounded-4 border-0 shadow">
+                    <div class="modal-header border-bottom-0 pb-0 pt-4 px-4">
+                        <h6 class="modal-title fw-bold text-dark m-0" id="quickAddSizeModalLabel">
+                            <i class="fa-solid fa-cart-plus text-warning me-2"></i>Chọn Kích Cỡ & Số Lượng
+                        </h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    
+                    <form th:action="@{/cart/add}" method="post" id="quickAddForm">
+                        <input type="hidden" name="id" id="quickModalProductId">
+                        <input type="hidden" name="buyNow" value="false">
+                        
+                        <div class="modal-body p-4">
+                            <!-- Product Overview -->
+                            <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light mb-3">
+                                <img id="quickModalProductImg" src="" alt="" class="rounded-3 border object-fit-cover shadow-sm bg-white" style="width: 68px; height: 68px;">
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <h6 id="quickModalProductName" class="fw-bold text-dark mb-1 text-truncate fs-6">Tên sản phẩm</h6>
+                                    <div class="d-flex align-items-baseline gap-2">
+                                        <span id="quickModalProductPrice" class="fw-bold text-danger fs-6">0 đ</span>
+                                        <small class="text-muted">Kho: <strong id="quickModalStockVal">0</strong></small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Size Selector -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="fw-bold small text-uppercase text-secondary m-0">
+                                        Kích Cỡ: <span class="text-dark fw-bold" id="quickModalSelectedSizeText">Vui lòng chọn size</span>
+                                    </label>
+                                    <span class="small text-danger fw-semibold" id="quickModalSizeStockText"></span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2" id="quickModalSizeContainer">
+                                    <!-- Dynamic size buttons -->
+                                </div>
+                            </div>
+
+                            <!-- Quantity Counter -->
+                            <div class="mb-2">
+                                <label class="fw-bold small text-uppercase text-secondary d-block mb-1">Số lượng</label>
+                                <div class="input-group" style="width: 140px;">
+                                    <button class="btn btn-outline-dark" type="button" id="quickModalQtyMinus">-</button>
+                                    <input type="number" name="quantity" id="quickModalQtyInput" value="1" min="1" max="1" class="form-control text-center fw-bold" required>
+                                    <button class="btn btn-outline-dark" type="button" id="quickModalQtyPlus">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+                            <button type="submit" id="quickModalBtnSubmit" class="btn btn-dark w-100 py-2 rounded-pill fw-bold shadow-sm" disabled>
+                                <i class="fa-solid fa-cart-shopping me-1 text-warning"></i> Thêm Vào Giỏ Hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Script hỗ trợ mở Dropdown tức thì khi bấm và Xử lý Bảng chọn Size Quick Add -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const userDropdownBtn = document.getElementById('userMenuDropdown');
+                if (userDropdownBtn) {
+                    userDropdownBtn.addEventListener('click', function(e) {
+                        const menu = this.nextElementSibling;
+                        if (menu) {
+                            const isShown = menu.classList.contains('show');
+                            document.querySelectorAll('.dropdown-menu.show').forEach(m => m.classList.remove('show'));
+                            if (!isShown) {
+                                menu.classList.add('show');
+                            }
+                            e.stopPropagation();
+                        }
+                    });
+
+                    document.addEventListener('click', function(e) {
+                        if (!userDropdownBtn.contains(e.target)) {
+                            const menu = userDropdownBtn.nextElementSibling;
+                            if (menu) menu.classList.remove('show');
+                        }
+                    });
+                }
+
+                // Quick Add Size Modal Handler
+                const quickModalEl = document.getElementById('quickAddSizeModal');
+                let quickModalInstance = null;
+
+                document.addEventListener('click', function(e) {
+                    const btn = e.target.closest('.btn-quick-add');
+                    if (!btn) return;
+                    e.preventDefault();
+
+                    const id = btn.getAttribute('data-id');
+                    const name = btn.getAttribute('data-name');
+                    const price = btn.getAttribute('data-price');
+                    const image = btn.getAttribute('data-image');
+                    const stock = parseInt(btn.getAttribute('data-stock') || '0');
+
+                    if (stock <= 0) return;
+
+                    document.getElementById('quickModalProductId').value = id;
+                    document.getElementById('quickModalProductName').textContent = name || '';
+                    document.getElementById('quickModalProductPrice').textContent = price || '0 đ';
+                    document.getElementById('quickModalProductImg').src = image || '';
+                    document.getElementById('quickModalStockVal').textContent = stock;
+                    document.getElementById('quickModalSelectedSizeText').textContent = 'Đang tải kích cỡ...';
+                    document.getElementById('quickModalBtnSubmit').disabled = true;
+
+                    const qtyInput = document.getElementById('quickModalQtyInput');
+                    qtyInput.value = 1;
+                    qtyInput.max = 1;
+
+                    const container = document.getElementById('quickModalSizeContainer');
+                    container.innerHTML = '<div class="text-center w-100 py-3 text-muted small"><div class="spinner-border spinner-border-sm text-warning me-1"></div> Đang tải danh sách size...</div>';
+
+                    if (!quickModalInstance && window.bootstrap) {
+                        quickModalInstance = new bootstrap.Modal(quickModalEl);
+                    }
+                    if (quickModalInstance) {
+                        quickModalInstance.show();
+                    }
+
+                    // Gọi API lấy danh sách size của sản phẩm
+                    fetch('/product/api/' + id + '/sizes')
+                        .then(res => res.json())
+                        .then(data => {
+                            const sizes = data.sizes || [];
+                            if (sizes.length === 0) {
+                                container.innerHTML = '<div class="text-danger small">Không tìm thấy kích cỡ phù hợp.</div>';
+                                return;
+                            }
+
+                            let html = '';
+                            sizes.forEach(s => {
+                                const isOutOfStock = s.stock <= 0;
+                                html += `
+                                    <input type="radio" class="btn-check quick-size-radio" name="size" 
+                                           id="quick_size_${s.name}" value="${s.name}" data-stock="${s.stock}" 
+                                           ${isOutOfStock ? 'disabled' : ''}>
+                                    <label class="btn btn-outline-dark px-3 py-2 fw-bold rounded-3 text-center ${isOutOfStock ? 'size-btn-disabled' : ''}" 
+                                           for="quick_size_${s.name}" style="min-width: 48px;">
+                                        ${s.name}
+                                        ${isOutOfStock ? '<small class="d-block text-danger fw-normal" style="font-size: 0.65rem;">Hết</small>' : ''}
+                                    </label>
+                                `;
+                            });
+                            container.innerHTML = html;
+
+                            const radios = container.querySelectorAll('.quick-size-radio');
+                            function selectSize(radio) {
+                                if (!radio || radio.disabled) return;
+                                radio.checked = true;
+                                document.getElementById('quickModalSelectedSizeText').textContent = radio.value;
+                                const sizeStock = parseInt(radio.getAttribute('data-stock') || '0');
+                                document.getElementById('quickModalStockVal').textContent = sizeStock;
+                                qtyInput.max = sizeStock;
+                                if (parseInt(qtyInput.value) > sizeStock) {
+                                    qtyInput.value = Math.max(1, sizeStock);
+                                }
+                                document.getElementById('quickModalBtnSubmit').disabled = (sizeStock <= 0);
+                            }
+
+                            radios.forEach(r => {
+                                r.addEventListener('change', function() {
+                                    if (this.checked) selectSize(this);
+                                });
+                            });
+
+                            // Tự động chọn size đầu tiên còn hàng
+                            const firstAvailable = container.querySelector('.quick-size-radio:not(:disabled)');
+                            if (firstAvailable) {
+                                selectSize(firstAvailable);
+                            } else {
+                                document.getElementById('quickModalSelectedSizeText').textContent = 'Tất cả các size đã hết hàng';
+                                document.getElementById('quickModalBtnSubmit').disabled = true;
+                            }
+                        })
+                        .catch(err => {
+                            container.innerHTML = '<div class="text-danger small">Lỗi khi tải thông tin kích cỡ.</div>';
+                        });
+                });
+
+                // Tăng giảm số lượng trong Modal
+                const minusBtn = document.getElementById('quickModalQtyMinus');
+                const plusBtn = document.getElementById('quickModalQtyPlus');
+                const qtyInput = document.getElementById('quickModalQtyInput');
+
+                if (minusBtn && qtyInput) {
+                    minusBtn.addEventListener('click', function() {
+                        const current = parseInt(qtyInput.value) || 1;
+                        if (current > 1) qtyInput.value = current - 1;
+                    });
+                }
+                if (plusBtn && qtyInput) {
+                    plusBtn.addEventListener('click', function() {
+                        const current = parseInt(qtyInput.value) || 1;
+                        const max = parseInt(qtyInput.max) || 1;
+                        if (current < max) qtyInput.value = current + 1;
+                    });
+                }
+            });
+        </script>
+    </footer>
+</body>
+</html>

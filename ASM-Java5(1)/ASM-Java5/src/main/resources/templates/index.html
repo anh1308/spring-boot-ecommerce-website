@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenZ - Thời Trang Giới Trẻ Hiện Đại</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Modern CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Header Fragment -->
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container my-4">
+        <!-- Hero Section -->
+        <section class="hero-banner mb-5 shadow-sm">
+            <div class="row align-items-center g-0">
+                <div class="col-lg-6 hero-content">
+                    <span class="hero-tag"><i class="fa-solid fa-crown me-1"></i> BỘ SƯU TẬP THU ĐÔNG 2026</span>
+                    <h1 class="display-5 fw-bold mb-3 lh-sm text-white">NÂNG TẦM BẢN LĨNH PHÁI MẠNH</h1>
+                    <p class="text-light opacity-75 mb-4 lead fs-6">
+                        Khám phá thiết kế tối giản, phom dáng chuẩn mực cùng chất liệu sợi tự nhiên thoáng mát. Phong cách tạo nên đẳng cấp của người dẫn đầu.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a th:href="@{/product/list}" class="btn btn-accent btn-pill px-4 py-2">
+                            KHÁM PHÁ NGAY <i class="fa-solid fa-arrow-right ms-2"></i>
+                        </a>
+                        <a th:href="@{/product/list(sort='price-desc')}" class="btn btn-outline-light btn-pill px-4 py-2">
+                            HÀNG MỚI VỀ
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=1000&auto=format&fit=crop&q=80" 
+                         alt="Modern Apparel Banner" 
+                         class="img-fluid w-100 h-100" 
+                         style="object-fit: cover; max-height: 480px;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <span class="text-warning fw-bold text-uppercase small letter-spacing-1">Khám Phá Theo Nhóm</span>
+                    <h3 class="fw-bold m-0">DANH MỤC NỔI BẬT</h3>
+                </div>
+                <a th:href="@{/product/list}" class="text-decoration-none fw-semibold text-dark">
+                    Xem tất cả <i class="fa-solid fa-arrow-right small ms-1"></i>
+                </a>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4 col-sm-6" th:each="c : ${categories}">
+                    <div class="category-card-modern shadow-sm">
+                        <img th:src="${c.image}" th:alt="${c.name}">
+                        <a th:href="@{/product/list(category=${c.id})}" class="category-card-overlay">
+                            <div>
+                                <span class="badge bg-warning text-dark mb-1 small fw-bold">BỘ SƯU TẬP</span>
+                                <h5 th:text="${c.name}"></h5>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Products Section -->
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <span class="text-danger fw-bold text-uppercase small letter-spacing-1"><i class="fa-solid fa-sparkles me-1"></i> Xu Hướng Mới</span>
+                    <h3 class="fw-bold m-0">SẢN PHẨM MỚI NHẤT</h3>
+                </div>
+                <a th:href="@{/product/list}" class="text-decoration-none fw-semibold text-dark">
+                    Xem thêm <i class="fa-solid fa-arrow-right small ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6" th:each="p : ${newProducts}">
+                    <div class="product-card">
+                        <div class="product-img-wrapper">
+                            <span class="product-badge" 
+                                  th:classappend="${p.badge == 'NEW' ? 'badge-new' : (p.badge == 'HOT' ? 'badge-hot' : 'badge-sale')}" 
+                                  th:text="${p.badge}">MỚI</span>
+                            <img th:src="${p.image}" th:alt="${p.name}">
+                            
+                            <!-- Quick Action Buttons -->
+                            <div class="quick-action-overlay d-flex gap-2">
+                                <a th:href="@{/product/detail/{id}(id=${p.id})}" class="btn btn-light btn-sm flex-fill fw-bold py-2 shadow-sm rounded-pill">
+                                    <i class="fa-regular fa-eye me-1"></i> Chi tiết
+                                </a>
+                                <button type="button" 
+                                        class="btn btn-dark btn-sm flex-fill fw-bold py-2 shadow-sm rounded-pill btn-quick-add"
+                                        th:disabled="${p.quantity == null or p.quantity < 1}"
+                                        th:data-id="${p.id}"
+                                        th:data-name="${p.name}"
+                                        th:data-price="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"
+                                        th:data-image="${p.image}"
+                                        th:data-stock="${p.quantity}">
+                                    <i class="fa-solid fa-bag-shopping me-1"></i>
+                                    <span th:text="${p.quantity == null or p.quantity < 1 ? 'Hết hàng' : 'Thêm'}">Thêm</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="product-body">
+                            <a th:href="@{/product/detail/{id}(id=${p.id})}" class="product-title" th:text="${p.name}"></a>
+                            <div class="mt-auto pt-2 d-flex align-items-baseline">
+                                <span class="product-price-current" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                <span class="product-price-old" th:if="${p.oldPrice != null}" th:text="${#numbers.formatDecimal(p.oldPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mid-page Promo Banner -->
+        <section class="my-5 p-5 rounded-4 text-white position-relative overflow-hidden shadow-sm" 
+                 style="background: linear-gradient(135deg, #111827 0%, #374151 100%);">
+            <div class="row align-items-center position-relative z-1">
+                <div class="col-md-8">
+                    <span class="badge bg-warning text-dark px-3 py-2 fw-bold mb-2">ƯU ĐÃI ĐỘC QUYỀN HÔM NAY</span>
+                    <h2 class="fw-bold mb-2">GIẢM 15% CHO ĐƠN HÀNG ĐẦU TIÊN</h2>
+                    <p class="text-light opacity-75 mb-0">Áp dụng mã giảm giá <strong>WELCOME15</strong> tại bước thanh toán. Miễn phí vận chuyển toàn quốc.</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                    <a th:href="@{/product/list(sort='price-asc')}" class="btn btn-light btn-pill px-4 py-2 fw-bold text-dark">
+                        SĂN DEAL NGAY <i class="fa-solid fa-bolt ms-1 text-warning"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Best Sellers Section -->
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <span class="text-warning fw-bold text-uppercase small letter-spacing-1"><i class="fa-solid fa-fire me-1"></i> Bán Chạy Nhất</span>
+                    <h3 class="fw-bold m-0">ĐƯỢC YÊU THÍCH NHẤT</h3>
+                </div>
+                <a th:href="@{/product/list}" class="text-decoration-none fw-semibold text-dark">
+                    Xem tất cả <i class="fa-solid fa-arrow-right small ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6" th:each="p : ${bestSellers}">
+                    <div class="product-card">
+                        <div class="product-img-wrapper">
+                            <span class="product-badge badge-hot" th:text="${p.badge}">HOT</span>
+                            <img th:src="${p.image}" th:alt="${p.name}">
+                            <div class="quick-action-overlay d-flex gap-2">
+                                <a th:href="@{/product/detail/{id}(id=${p.id})}" class="btn btn-light btn-sm flex-fill fw-bold py-2 shadow-sm rounded-pill">
+                                    <i class="fa-regular fa-eye me-1"></i> Chi tiết
+                                </a>
+                                <button type="button" 
+                                        class="btn btn-dark btn-sm flex-fill fw-bold py-2 shadow-sm rounded-pill btn-quick-add"
+                                        th:disabled="${p.quantity == null or p.quantity < 1}"
+                                        th:data-id="${p.id}"
+                                        th:data-name="${p.name}"
+                                        th:data-price="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"
+                                        th:data-image="${p.image}"
+                                        th:data-stock="${p.quantity}">
+                                    <i class="fa-solid fa-bag-shopping me-1"></i>
+                                    <span th:text="${p.quantity == null or p.quantity < 1 ? 'Hết hàng' : 'Thêm'}">Thêm</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="product-body">
+                            <a th:href="@{/product/detail/{id}(id=${p.id})}" class="product-title" th:text="${p.name}"></a>
+                            <div class="mt-auto pt-2 d-flex align-items-baseline">
+                                <span class="product-price-current" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                                <span class="product-price-old" th:if="${p.oldPrice != null}" th:text="${#numbers.formatDecimal(p.oldPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Fragment -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

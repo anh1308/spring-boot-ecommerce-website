@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head></head>
+<body>
+    <header th:fragment="header" class="sticky-top">
+        <!-- Toast Notification on Add to Cart / Order Action -->
+        <div th:if="${cartMessage}" class="position-fixed top-0 end-0 p-3" style="z-index: 2000; margin-top: 70px;">
+            <div class="alert alert-dismissible fade show shadow-lg border-0 rounded-4 d-flex align-items-center gap-2 text-dark bg-white" 
+                 style="border-left: 5px solid #10b981 !important;" role="alert">
+                <i class="fa-solid fa-circle-check text-success fs-4"></i>
+                <div>
+                    <strong class="d-block small">Giỏ Hàng GenZ</strong>
+                    <span class="small" th:text="${cartMessage}">Đã thêm sản phẩm vào giỏ hàng!</span>
+                </div>
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        </div>
+
+        <!-- Main Navigation Bar (Temu-style) -->
+        <nav class="genz-header">
+            <div class="container">
+                <div class="genz-header-row">
+
+                    <!-- Brand Logo -->
+                    <a th:href="@{/home}" class="genz-brand">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span class="genz-brand-gen">Gen</span><span class="genz-brand-z">Z</span>
+                    </a>
+
+                    <!-- Quick Nav Links -->
+                    <div class="genz-header-links d-none d-md-flex">
+                        <a th:href="@{/product/list}" class="genz-header-link">
+                            <i class="fa-solid fa-fire"></i> Bán Chạy
+                        </a>
+                        <div class="dropdown">
+                            <a class="genz-header-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-layer-group"></i> Danh Mục
+                            </a>
+                            <ul class="dropdown-menu genz-dropdown-menu shadow">
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/product/list}">
+                                        <i class="fa-solid fa-th-large me-2 text-warning"></i> Tất cả sản phẩm
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <th:block th:each="c : ${categories}">
+                                    <li>
+                                        <a class="dropdown-item" th:href="@{/product/list(category=${c.id})}" th:text="${c.name}">Category</a>
+                                    </li>
+                                </th:block>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar (Center, Large) -->
+                    <form th:action="@{/product/list}" method="get" class="genz-search-form">
+                        <input type="text" name="keyword" th:value="${keyword}" class="genz-search-input" placeholder="Tìm theo tên sản phẩm hoặc danh mục...">
+                        <button type="submit" class="genz-search-btn" title="Tìm kiếm">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+
+                    <!-- Right Actions -->
+                    <div class="genz-header-actions">
+                        <!-- Sign In / User -->
+                        <div class="dropdown position-relative" th:if="${currentUser != null}">
+                            <button class="genz-action-link dropdown-toggle bg-transparent border-0 text-white" 
+                                    type="button" 
+                                    id="userMenuDropdown" 
+                                    onclick="toggleUserDropdown(event)"
+                                    style="cursor: pointer;">
+                                <i class="fa-solid fa-circle-user"></i>
+                                <div class="genz-action-text text-start">
+                                    <span class="genz-action-label">Xin chào</span>
+                                    <span class="genz-action-value" th:text="${currentUser}">User</span>
+                                </div>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end genz-dropdown-menu shadow" 
+                                id="userMenuDropdownList"
+                                aria-labelledby="userMenuDropdown"
+                                style="position: absolute; right: 0; top: 100%; margin-top: 8px; min-width: 220px; z-index: 2500;">
+                                <!-- Dành cho Admin (role == 1): Có Trang quản trị -->
+                                <li th:if="${(userRole != null and userRole == 1) or (userObj != null and userObj.role == 1)}">
+                                    <a class="dropdown-item fw-bold text-dark" th:href="@{/admin/dashboard}">
+                                        <i class="fa-solid fa-gauge me-2 text-warning"></i> Trang quản trị
+                                    </a>
+                                </li>
+                                <li th:if="${(userRole != null and userRole == 1) or (userObj != null and userObj.role == 1)}">
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <!-- Cập nhật thông tin tài khoản người dùng -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/account/profile}">
+                                        <i class="fa-solid fa-user-pen me-2 text-info"></i> Cập nhật người dùng
+                                    </a>
+                                </li>
+                                <!-- Lịch sử đơn hàng cho tài khoản -->
+                                <li>
+                                    <a class="dropdown-item" th:href="@{/order/history}">
+                                        <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i> Lịch sử đơn mua
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <!-- Nút Đăng xuất để thoát -->
+                                <li>
+                                    <a class="dropdown-item text-danger fw-semibold" th:href="@{/account/logout}">
+                                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Đăng xuất
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <a th:unless="${currentUser != null}" th:href="@{/account/login}" class="genz-action-link">
+                            <i class="fa-solid fa-user"></i>
+                            <div class="genz-action-text">
+                                <span class="genz-action-label">Đăng nhập</span>
+                                <span class="genz-action-value">Tài khoản</span>
+                            </div>
+                        </a>
+
+                        <!-- Orders -->
+                        <a th:href="@{/order/history}" class="genz-action-link d-none d-lg-flex">
+                            <i class="fa-solid fa-box-open"></i>
+                            <div class="genz-action-text">
+                                <span class="genz-action-label">Đơn hàng</span>
+                                <span class="genz-action-value">Của tôi</span>
+                            </div>
+                        </a>
+
+                        <!-- Support -->
+                        <a href="#" class="genz-action-link d-none d-xl-flex">
+                            <i class="fa-solid fa-headset"></i>
+                            <span class="genz-action-text">
+                                <span class="genz-action-label">Hỗ trợ</span>
+                                <span class="genz-action-value">1900.6868</span>
+                            </span>
+                        </a>
+
+                        <!-- Cart Icon -->
+                        <a th:href="@{/cart/view}" class="genz-cart-link">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span class="genz-cart-badge" th:text="${cartCount != null ? cartCount : 0}">0</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Category Sub-navigation Menu -->
+                <div class="genz-subnav">
+                    <a th:href="@{/product/list}" class="genz-subnav-link">TẤT CẢ SẢN PHẨM</a>
+                    <th:block th:each="c : ${categories}">
+                        <a th:href="@{/product/list(category=${c.id})}" 
+                           th:text="${#strings.toUpperCase(c.name)}" 
+                           th:classappend="${selectedCategoryId == c.id ? 'active' : ''}" 
+                           class="genz-subnav-link">
+                        </a>
+                    </th:block>
+                    <a th:if="${(userRole != null and userRole == 1) or (userObj != null and userObj.role == 1)}" 
+                       th:href="@{/admin/dashboard}" 
+                       class="genz-subnav-link genz-subnav-admin d-none d-sm-inline-flex">
+                        <i class="fa-solid fa-shield-halved me-1"></i> ADMIN
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dropdown toggle script -->
+        <script>
+            function toggleUserDropdown(event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                var menu = document.getElementById('userMenuDropdownList');
+                if (menu) {
+                    var isShown = menu.classList.contains('show') || menu.style.display === 'block';
+                    if (isShown) {
+                        menu.classList.remove('show');
+                        menu.style.display = 'none';
+                    } else {
+                        menu.classList.add('show');
+                        menu.style.display = 'block';
+                    }
+                }
+            }
+
+            document.addEventListener('click', function(event) {
+                var btn = document.getElementById('userMenuDropdown');
+                var menu = document.getElementById('userMenuDropdownList');
+                if (menu && btn && !btn.contains(event.target) && !menu.contains(event.target)) {
+                    menu.classList.remove('show');
+                    menu.style.display = 'none';
+                }
+            });
+        </script>
+    </header>
+</body>
+</html>
